@@ -37,6 +37,7 @@ const loginUser = async (req, res) => {
         if(!user){
             return res.status(400).json({ message: 'Email not found' });
         }
+        await user.updateOne({ lastLogin: lastLogin || new Date() });
         const isPassValid = await bcrypt.compare(password, user.password);
         if(!isPassValid){
             return res.status(400).json({ message: 'Invalid Password' });
