@@ -44,6 +44,14 @@ const userSchema = new mongoose.Schema({
         type: String,
         default: null,
     },
+    gstNumber:{
+        type: String,
+        default: null,
+    },
+    licenseNumber:{
+        type: String,
+        default: null,
+    },
     lastLogin:{
         type: Date,
         default: null,

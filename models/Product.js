@@ -68,10 +68,26 @@ const productSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+    BatchNo:{
+        type:String,
+        default:null
+    },
+    ManufactureDate:{
+        type:Date,
+        default:null
+    },
+    ExpiryDate:{
+        type:Date,
+        default:null
+    },
     createdAt: {
         type: Date,
         default: Date.now
-    }   
+    },
+    updatedAt: {
+        type: Date,
+        default: Date.now
+    }
 
 })
 

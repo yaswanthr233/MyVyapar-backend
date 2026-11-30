@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken');
 
 const registerUser = async (req, res) => {
     try{
-        const { name, email, phoneNumber, password, businessName, businessType, address } = req.body;
+        const { name, email, phoneNumber, password, businessName, businessType, address , licenseNumber , gstNumber} = req.body;
         const existingUser = await User.findOne({ email });
         if(existingUser){
             return res.status(400).json({ message: 'User already exists' });
@@ -21,7 +21,7 @@ const registerUser = async (req, res) => {
         }
         const hashedPassword = await bcrypt.hash(password, 10);
         const user = new User({
-            name,email,phoneNumber,password: hashedPassword,businessName,businessType,address
+            name,email,phoneNumber,password: hashedPassword,businessName,businessType,address, licenseNumber , gstNumber
         })
         const savedUser = await user.save();
         res.status(201).json({ message: 'User registered successfully', user: savedUser });

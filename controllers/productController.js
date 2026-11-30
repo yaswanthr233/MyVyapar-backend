@@ -2,7 +2,7 @@ const Product = require('../models/Product');
 
 const createProduct = async (req, res) => {
     try{
-        const { productName, productDescription, category, sku, purchasePrice, sellingPrice, quantity, unit, productImage, gstRate, taxInclusive,hsnCode , actualPrice } = req.body;
+        const { productName, productDescription, category, sku, purchasePrice, sellingPrice, quantity, unit, productImage, gstRate, taxInclusive,hsnCode , actualPrice,manufactureDate,expiryDate,batchNo } = req.body;
         const product = new Product({
             productName,
             productDescription,
@@ -17,6 +17,9 @@ const createProduct = async (req, res) => {
             taxInclusive,
             hsnCode,
             actualPrice,
+            manufactureDate,
+            expiryDate,
+            batchNo,
             userId: req.user.id
         });
         const savedProduct = await product.save();
@@ -28,7 +31,7 @@ const createProduct = async (req, res) => {
 
 const getProducts = async (req, res) => {
     try{
-        const products = await Product.find({ userId: req.user.id });
+        const products = (await Product.find({ userId: req.user.id }));
         const lowStockProducts = products.filter(product => Number(product.quantity) <= 10);
         const inStockProducts = products.filter(product => Number(product.quantity) > 10);
         res.status(200).json({ message: 'Products fetched successfully', products, totalProducts: products.length, lowStockProducts: lowStockProducts.length, inStockProducts: inStockProducts.length });
@@ -41,40 +44,14 @@ const updateProduct = async (req, res) => {
     try{
         const userId = req.user.id;
         const productId = req.params.id;
-        const {
-            productName,
-            productDescription,
-            category,
-            sku,
-            hsnCode,
-            purchasePrice,
-            sellingPrice,
-            quantity,
-            unit,
-            productImage,
-            gstRate,
-            taxInclusive
-        } = req.body;
 
         const updatedProduct = await Product.findOneAndUpdate(
             { _id: productId, userId },
-            {
-                $set: {
-                    productName,
-                    productDescription,
-                    category,
-                    sku,
-                    hsnCode,
-                    purchasePrice,
-                    sellingPrice,
-                    quantity,
-                    unit,
-                    productImage,
-                    gstRate,
-                    taxInclusive
-                }
+            {   
+                ...req.body,
+                updatedAt: new Date()
             },
-            { returnDocument: 'after', runValidators: true }
+            { new: true }
         );
         if(!updatedProduct){
             return res.status(404).json({ message: 'Product not found' });
