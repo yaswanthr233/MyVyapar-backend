@@ -14,7 +14,7 @@ const productSchema = new mongoose.Schema({
         type: String,
         default:null
     },
-    category: {
+    company: {
         type: String,
         required: true,
         default: ""  

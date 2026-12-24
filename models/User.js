@@ -52,6 +52,20 @@ const userSchema = new mongoose.Schema({
         type: String,
         default: null,
     },
+    interestMethod:{
+        type: String,
+        default: "simple",
+        enum: ["simple", "compound"],
+    },
+    paymentAdjustmentMethod: {
+        type: String,
+        default: "principal_first",
+        enum: ["principal_first", "interest_first"],
+    },
+    interestRate:{
+        type: Number,
+        default: 2,
+    },
     lastLogin:{
         type: Date,
         default: Date.now,

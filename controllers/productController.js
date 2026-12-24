@@ -2,11 +2,11 @@ const Product = require('../models/Product');
 
 const createProduct = async (req, res) => {
     try{
-        const { productName, productDescription, category, sku, purchasePrice, sellingPrice, quantity, unit, productImage, gstRate, taxInclusive,hsnCode , actualPrice,manufactureDate,expiryDate,batchNo } = req.body;
+        const { productName, productDescription, company, sku, purchasePrice, sellingPrice, quantity, unit, productImage, gstRate, taxInclusive,hsnCode , actualPrice,manufactureDate,expiryDate,batchNo } = req.body;
         const product = new Product({
             productName,
             productDescription,
-            category,
+            company,
             sku,
             purchasePrice,
             sellingPrice,
