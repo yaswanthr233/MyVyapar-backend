@@ -95,11 +95,44 @@ const createInvoice = async (req, res) => {
 
 const getInvoices = async (req, res) => {
     try{
-        const invoices = await Invoice.find({userId: req.user.id});
+        const invoices = await Invoice.find({userId: req.user.id})
+            .populate('customerId', 'customerName customerPhoneNumber customerAddress village')
+            .sort({createdAt: -1});
         return res.status(200).json({ invoices: invoices, totalInvoices: invoices.length, totalSales: invoices.reduce((acc, invoice) => acc + invoice.totalAmount, 0), totalOutstanding: invoices.reduce((acc, invoice) => acc + invoice.outstandingAmount, 0)});
     } catch (error) {
         return res.status(500).json({ message: 'Error fetching invoices', error: error.message });
     }
 }
 
-module.exports = { createInvoice, getInvoices };
+const getInvoiceById = async (req, res) => {
+    try {
+        const invoice = await Invoice.findOne({ _id: req.params.id, userId: req.user.id })
+            .populate('customerId', 'customerName customerPhoneNumber customerAddress village');
+        if (!invoice) {
+            return res.status(404).json({ message: 'Invoice not found' });
+        }
+        return res.status(200).json({ invoice });
+    } catch (error) {
+        return res.status(500).json({ message: 'Error fetching invoice', error: error.message });
+    }
+}
+
+const deleteInvoice = async (req, res) => {
+    try {
+        const session = await mongoose.startSession();
+        await session.withTransaction(async () => {
+            const invoice = await Invoice.findOneAndDelete({ _id: req.params.id, userId: req.user.id }, { session });
+            if (!invoice) {
+                return res.status(404).json({ message: 'Invoice not found' });
+            }
+            
+            for (const product of invoice.products) {
+                await Product.findOneAndUpdate( { _id: product.productId, userId: req.user.id }, { $inc: { quantity: product.quantity } }, { session });
+            }
+        });
+        return res.status(200).json({ message: 'Invoice deleted successfully' });
+    } catch (error) {
+        return res.status(500).json({ message: 'Error deleting invoice', error: error.message });
+    }
+}
+module.exports = { createInvoice, getInvoices, deleteInvoice, getInvoiceById };

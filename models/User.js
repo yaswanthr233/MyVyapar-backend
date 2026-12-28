@@ -78,6 +78,10 @@ const userSchema = new mongoose.Schema({
         type: String,
         default: "user",
         enum: ["user", "admin"],
+    },
+    signature:{
+        type: String,
+        default: null,
     }
 })
 

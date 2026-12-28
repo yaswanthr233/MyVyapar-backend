@@ -137,6 +137,21 @@ const invoiceSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
+    paymentHistory: [{
+        amount: {
+            type: Number,
+            required: true
+        },
+        date: {
+            type: Date,
+            default: Date.now
+        },
+        method: {
+            type: String,
+            enum: ['cash', 'upi', 'other'],
+            default: 'cash'
+        }
+    }],
     lastInterestAppliedAt: {
         type: Date,
         default: null
